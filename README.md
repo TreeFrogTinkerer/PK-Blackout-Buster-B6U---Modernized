@@ -97,7 +97,7 @@ To setup NUT to read this information use the follow settings:
   * upstype = 7
   * CP = DTR
   * OL = CTS
-  * LB = DCD
+  * LB = -DCD
 
 
 
