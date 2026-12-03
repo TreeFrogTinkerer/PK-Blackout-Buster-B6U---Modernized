@@ -11,7 +11,7 @@ Starting at the UPS end there are 4 pins in the RJ9.  In the below images they a
 ## RJ 9 Pinouts
 
 ![Male RJ9 Pinout](documentation-images/port-pin-numbering.jpg)
-![Architecture diagram](documentation-images/rj9-pin-numbering.jpg)
+![Female RJ9 Pinout](documentation-images/rj9-pin-numbering.jpg)
 
 The pinout is as follows:
 
@@ -83,6 +83,11 @@ By adding a 10k resistor between the power line and the two signal lines each th
 | :---: | :---: | :---: |
 | 8 / CTS | - | 4 / DTR |
 | 1 / DCD | - | 4 / DTR |
+
+Here is a photo of my hillariously long DB9 with resistors. Using the cute little board made it easy but also comically large overall "plug"
+
+![DB9 Adapter with resistors](documentation-images/serial_adapter.jpg)
+![DB9 Adapter close up of resistors](documentation-images/serial_adapter_zoom.jpg)
 
 # Using the Pinout
 
