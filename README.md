@@ -125,6 +125,16 @@ My guess is any MCU with a USB port that can do serial back a computer would wor
 
 Your mileage may vary and take this as a starting point not a promise it will work on your chosen micro controller.
 
+## Wiring
+
+We only need to connect 3 wires from the RJ9 to the micro controller. The exact pins will vary but mine will match the sketch below it. 
+
+| RJ9 Pin | MCU Pin Name |
+| :---: | :---: |
+| 2 | D1 |
+| 3 | D2 |
+
+
 ## Sketch
 
 ```
