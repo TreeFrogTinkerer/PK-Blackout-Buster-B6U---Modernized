@@ -133,6 +133,7 @@ We only need to connect 3 wires from the RJ9 to the micro controller. The exact 
 | :---: | :---: |
 | 2 | D1 |
 | 3 | D2 |
+| 4 | GND |
 
 
 ## Sketch
