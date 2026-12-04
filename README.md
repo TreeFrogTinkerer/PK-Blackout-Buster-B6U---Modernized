@@ -266,7 +266,7 @@ devices:
     config:
       - protocol = megatec
       - noscanlangid
-	  - novenor
+      - novenor
       - override.ups.mfr = "PK Electronics"
       - override.ups.model = "Blackout Buster B6U"
       - override.ups.serial = "None"
@@ -281,7 +281,7 @@ devices:
     port = /dev/ttyUSB0
     protocol = megatec
     noscanlangid
-	novendor
+    novendor
     override.ups.mfr = "PK Electronics"
     override.ups.model = "Blackout Buster B6U"
     override.ups.serial = "None"
