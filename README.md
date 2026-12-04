@@ -107,5 +107,180 @@ These settings are equal the to the following:
   * LB = -DCD
   * SD = none
 
+# More Better - Arduino
 
+Let's get the entire DB9 chain out of the picture including the serial to USB adapter.
 
+I leveraged the ability of an micro controller to send serial commands over it's USB C port.  The idea is simple use the pins on the micro controller to detect the switches (aka contact closure) of the UPS and change it into a serial data format. Google told me the Megatec format was simple and straight forward.
+
+## AI Overloads
+
+While asking it about the format of Megatec Google AI spit out an entire sketch that supposedly would work.  I hadn't asked it for that but here it was so I used it as the core of the sketch. I did do some changes that were needed and had it correct one more item.  I'm not a huge fan of AI and at the same time I know doing serial commands on Arduino is also painful so I went with it since I didn't really care as much about this project to be honest.
+
+## Micro Controller Selection
+
+I choose to use a Seeedstudio XIAO RA4M1 that I had already as I didn't want or need wifi on this as it is just going to be a USB connected UPS and so just a cable.
+
+My guess is any MCU with a USB port that can do serial back a computer would work but I don't know for sure. 
+
+Your mileage may vary and take this as a starting point not a promise it will work on your chosen micro controller.
+
+## Sketch
+
+```
+// Seeed Studio XIAO RA4M1 Megatec UPS Emulator
+const int PIN_ON_BATTERY  = D1; // Dry contact 1 -> GND when on battery
+const int PIN_LOW_BATTERY = D2; // Dry contact 2 -> GND when battery low
+
+const unsigned long DEBOUNCE_MS = 50;
+
+bool onBatteryState  = false;
+bool lowBatteryState = false;
+unsigned long lastDebounceOnBatt  = 0;
+unsigned long lastDebounceLowBatt = 0;
+
+String cmdBuffer = "";
+
+void setup() {
+  // Native USB CDC serial (baud rate is ignored by USB CDC, 2400 matches Megatec spec)
+  Serial.begin(2400);
+
+  pinMode(PIN_ON_BATTERY, INPUT_PULLUP);
+  pinMode(PIN_LOW_BATTERY, INPUT_PULLUP);
+  pinMode(LED_BUILTIN, OUTPUT);
+  digitalWrite(LED_BUILTIN, HIGH); // HIGH = LED OFF on XIAO RA4M1
+}
+
+void loop() {
+  readContacts();
+
+  while (Serial.available() > 0) {
+    char c = Serial.read();
+    if (c == '\r') {
+      handleCommand(cmdBuffer);
+      cmdBuffer = "";
+    } else if (c != '\n') {
+      cmdBuffer += c;
+      // Guard against runaway buffer noise
+      if (cmdBuffer.length() > 16) cmdBuffer = "";
+    }
+  }
+}
+
+void readContacts() {
+  bool rawOnBatt  = (digitalRead(PIN_ON_BATTERY) == LOW);
+  bool rawLowBatt = (digitalRead(PIN_LOW_BATTERY) == LOW);
+
+  if (rawOnBatt != onBatteryState) {
+    if (millis() - lastDebounceOnBatt > DEBOUNCE_MS) {
+      onBatteryState = rawOnBatt;
+      // Turn onboard orange LED ON (LOW) when running on battery
+      digitalWrite(LED_BUILTIN, onBatteryState ? LOW : HIGH);
+    }
+  } else {
+    lastDebounceOnBatt = millis();
+  }
+
+  if (rawLowBatt != lowBatteryState) {
+    if (millis() - lastDebounceLowBatt > DEBOUNCE_MS) {
+      lowBatteryState = rawLowBatt;
+    }
+  } else {
+    lastDebounceLowBatt = millis();
+  }
+}
+
+void handleCommand(const String &cmd) {
+  if (cmd == "Q1") {
+    sendStatusResponse();
+  } 
+  else if (cmd == "F") {
+    // Nominal ratings: 120.0V, 005A, 12.00V batt, 60.0Hz
+    Serial.print("#120.0 004 12.00 60.0\r");
+  } 
+  else if (cmd == "I") {
+    // 38 bytes total with \r: # (1) + Mfg (15) + space (1) + Model (10) + space (1) + Ver (9) + \r (1)
+    Serial.print("#Blackout Buster PK-Megatec VER1.0ARD\r");
+  }
+  // Ignore QGS/QS/QPI probes so nutdrv_qx immediately selects standard Megatec
+}
+
+void sendStatusResponse() {
+  float inVolt   = onBatteryState ? 0.0 : 120.0;
+  float faultV   = inVolt;
+  float outVolt  = 120.0;
+  int   loadPct  = 15;
+  float freqHz   = onBatteryState ? 0.0 : 60.0;
+  float battVolt = lowBatteryState ? 10.5 : (onBatteryState ? 12.2 : 13.6);
+  float tempC    = 25.0;
+
+  char sIn[6], sFault[6], sOut[6], sFreq[5], sBatt[5], sTemp[5];
+  dtostrf(inVolt,   5, 1, sIn);
+  dtostrf(faultV,   5, 1, sFault);
+  dtostrf(outVolt,  5, 1, sOut);
+  dtostrf(freqHz,   4, 1, sFreq);
+  dtostrf(battVolt, 4, 1, sBatt);
+  dtostrf(tempC,    4, 1, sTemp);
+
+  // Replace leading spaces from dtostrf with '0' to match strict 000.0 padding
+  char* fields[] = {sIn, sFault, sOut, sFreq, sBatt, sTemp};
+  for (int i = 0; i < 6; i++) {
+    for (int j = 0; fields[i][j] == ' '; j++) {
+      fields[i][j] = '0';
+    }
+  }
+
+  char statusBits[9] = "00000000";
+  if (onBatteryState)  statusBits[0] = '1'; // Bit 7: Utility Fail (OL -> OB)
+  if (lowBatteryState) statusBits[1] = '1'; // Bit 6: Battery Low (LB)
+
+  char response[64];
+  snprintf(response, sizeof(response),
+           "(%s %s %s %03d %s %s %s %s\r",
+           sIn, sFault, sOut, loadPct, sFreq, sBatt, sTemp, statusBits);
+
+  Serial.print(response);
+  Serial.flush(); // Push USB CDC packet immediately
+}
+
+```
+
+## NUT Configuration in Home Assistant YAML Format
+
+```
+devices:
+  - name: blackout_buster
+    driver: nutdrv_qx
+    port: /dev/ttyUSB0
+    config:
+      - protocol = megatec
+      - noscanlangid
+	  - novenor
+      - override.ups.mfr = "PK Electronics"
+      - override.ups.model = "Blackout Buster B6U"
+      - override.ups.serial = "None"
+      - override.ups.firmware = "1.0 - Arduino"
+```
+
+## Standard `ups.conf` NUT Format
+
+```
+[blackout_buster]
+    driver = nutdrv_qx
+    port = /dev/ttyUSB0
+    protocol = megatec
+    noscanlangid
+	novendor
+    override.ups.mfr = "PK Electronics"
+    override.ups.model = "Blackout Buster B6U"
+    override.ups.serial = "None"
+    override.ups.firmware = "1.0 - Arduino"
+```
+
+## Notes
+
+The Id line was getting parsed oddly in HA/NUT so I just went with overrides.  As it is just spoofing it anyway.
+
+The sketch will dump out lots of data on the UPS but most of it is FAKE.  The only ones that are REAL are `Status` & `Status Data`. The rest may change when it goes to battery etc but it is still just the Arduino sketch making it up. At the end of the day this is still a 2 condition contact closure UPS.  
+
+![Female RJ9 Pin Out](documentation-images/data.jpg)
