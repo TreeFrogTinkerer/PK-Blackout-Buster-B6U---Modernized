@@ -113,7 +113,7 @@ Let's get the entire DB9 chain out of the picture including the serial to USB ad
 
 I leveraged the ability of an micro controller to send serial commands over it's USB C port.  The idea is simple use the pins on the micro controller to detect the switches (aka contact closure) of the UPS and change it into a serial data format. Google told me the Megatec format was simple and straight forward.
 
-## AI Overloads
+## AI Overlords
 
 While asking it about the format of Megatec Google AI spit out an entire sketch that supposedly would work.  I hadn't asked it for that but here it was so I used it as the core of the sketch. I did do some changes that were needed and had it correct one more item.  I'm not a huge fan of AI and at the same time I know doing serial commands on Arduino is also painful so I went with it since I didn't really care as much about this project to be honest.
 
