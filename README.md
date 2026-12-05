@@ -309,6 +309,7 @@ The sketch will dump out lots of data on the UPS but most of it is FAKE.  The on
 
 ## Troubleshooting
 
-If the Online / On Battery toggle works BUT the Low Battery line toggles at the same time (and you show no actual physical bridging of pins) run a 4.7k resistor from 3.3v pin to the D2/Pin for Low Battery.
+> [!TIP]
+> If the Online / On Battery toggle works BUT the Low Battery line toggles at the same time (and you show no actual physical bridging of pins) run a 4.7k resistor from 3.3v pin to the D2/Pin for Low Battery.
 
 I had to do this as my cable I'm guessing is fairly long due to it being one of those coiled phone handset cables. I ran a standard axial resistor under the XIAO board before I shrink wrapped it.
