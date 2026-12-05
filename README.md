@@ -4,7 +4,7 @@ PK Blackout Buster B6U is a late 90's era contact closure UPS.  Stock its onboar
 
 This project is documenting the basics of the device and options to get it running in NUT.
 
-# Two Completed options
+# Two Completed Options
 
 ![Two working options: RS-232 and MCU based](documentation-images/compared.jpg)
 
