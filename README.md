@@ -1,10 +1,12 @@
-# Still A Work In Progress for the RA4M1 Board as of 12/26
-
 # Introduction
 
 PK Blackout Buster B6U is a late 90's era contact closure UPS.  Stock its onboard data port is a RJ9 plug that terminates into an RJ11 which in turn goes into an adapter to adapt it to a DB9 female adapter.  This setup works still so long as you have an actual onboard RS-232 / COM port and the original MonUPS software which surprisingly still runs on Windows 10 (Win 11 untested). However, if you want to use it with a RS-232 port-less machine with a USB serial adapter even with the original software it doesn't work.  Then if you want to use it with another software say NUT it also doesn't work with the adapter.  
 
 This project is documenting the basics of the device and options to get it running in NUT.
+
+# Two Completed options
+
+![Two working options: RS-232 and MCU based](documentation-images/compared.jpg)
 
 # Blackout Buster Basis of Operation
 
@@ -137,6 +139,13 @@ We only need to connect 3 wires from the RJ9 to the micro controller. The exact 
 | 3 | D2 |
 | 4 | GND |
 
+I also added some heat shrink and a zip tie to it to act as strain relief when the final larger heat shrink is put over it.
+
+![MCU adapter with strain relief](documentation-images/strain-relief.jpg)
+
+And the final Cable
+
+![MCU adapter finished](documentation-images/final.jpg)
 
 ## Sketch
 
@@ -297,3 +306,9 @@ The Id line was getting parsed oddly in HA/NUT so I just went with overrides.  A
 The sketch will dump out lots of data on the UPS but most of it is FAKE.  The only ones that are REAL are `Status` & `Status Data`. The rest may change when it goes to battery etc but it is still just the Arduino sketch making it up. At the end of the day this is still a 2 condition contact closure UPS.  
 
 ![Female RJ9 Pin Out](documentation-images/data.jpg)
+
+## Troubleshooting
+
+If the Online / On Battery toggle works BUT the Low Battery line toggles at the same time (and you show no actual physical bridging of pins) run a 4.7k resistor from 3.3v pin to the D2/Pin for Low Battery.
+
+I had to do this as my cable I'm guessing is fairly long due to it being one of those coiled phone handset cables. I ran a standard axial resistor under the XIAO board before I shrink wrapped it.
