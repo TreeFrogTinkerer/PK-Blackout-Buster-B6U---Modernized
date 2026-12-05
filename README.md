@@ -1,3 +1,5 @@
+# Still A Work In Progress for the RA4M1 Board as of 12/26
+
 # Introduction
 
 PK Blackout Buster B6U is a late 90's era contact closure UPS.  Stock its onboard data port is a RJ9 plug that terminates into an RJ11 which in turn goes into an adapter to adapt it to a DB9 female adapter.  This setup works still so long as you have an actual onboard RS-232 / COM port and the original MonUPS software which surprisingly still runs on Windows 10 (Win 11 untested). However, if you want to use it with a RS-232 port-less machine with a USB serial adapter even with the original software it doesn't work.  Then if you want to use it with another software say NUT it also doesn't work with the adapter.  
